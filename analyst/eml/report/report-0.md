@@ -30,7 +30,7 @@ The email utilizes complex HTML obfuscation, including randomized subdomains and
 
 · Return-Path: alert.ktzem@naturespaints.com.
 
-· Sender IP: 52.142.184.119 (Hosting Provider Infrastructure).
+· Sender IP: 52[.]142[.]184[.]119 (Hosting Provider Infrastructure).
 
 · Authentication Results: spf=pass; dkim=pass; dmarc=pass.
 
@@ -68,15 +68,15 @@ The email utilizes complex HTML obfuscation, including randomized subdomains and
 
 · Tracking URL: hxxp://uicavxea.172-202-98-170.cloud-xip[.]com/track/...
 
-· Sender IP: 52.142.184.119.
+· Sender IP: 52[.]142[.]184[.]119.
 
-· Attacker Infrastructure IP: 172.202.98.170.
+· Attacker Infrastructure IP: 172[.]202[.]98[.]170.
 
 · Abused Domains: naturespaints.com; aeronovahq.co.uk.
 
 ## 5. Recommendations & Mitigation
 
-· Block URLs & IPs: Add all four randomized URLs, the tracking URL, and the IPs 172.202.98.170 & 52.142.184.119 to the firewall/proxy blocklist.
+· Block URLs & IPs: Add all four randomized URLs, the tracking URL, and the IPs 172[.]202[.]98[.]170 & 52[.]142[.]184[.]119 to the firewall/proxy blocklist.
 
 · Block Sender Domain: Block incoming emails from naturespaints.com (unless it is a known legitimate partner) and aeronovahq.co.uk.
 
