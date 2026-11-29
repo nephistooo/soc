@@ -26,11 +26,11 @@ Subject: [Encoded] OKX Web3 Extension - Advanced Chrome Extension for Web3.
 
 From (Display Name): =?UTF-8?B?T0tYIEV4dGVuc2lvbg==?= (Decodes to "OKX Extension"). 
 
-Return-Path: hpayMonitorPlatform@handpay.com.cn 
+Return-Path: hpayMonitorPlatform@handpay.com.cn.
 
-Sender IP: 180.168.61.82 
+Sender IP: 180[.]168[.]61[.]82.
 
-Authentication Results: spf=none, dkim=fail, dmarc=none
+Authentication Results: spf=none, dkim=fail, dmarc=none.
 
  **Key Findings:**
 
@@ -71,7 +71,7 @@ hxxps://chromewebstore.google[.]com/detail/okx-wallet-dashboard/inophbikolocipig
 
 Malicious Extension ID: inophbikolocipigmkhlfkdkkiccjgpgh 
 
-Sender IP: 180.168.61.82 
+Sender IP: 180[.]168[.]61[.]82.
 
 Abused Domains: handpay.com.cn, dev.roombird.ru 
 
