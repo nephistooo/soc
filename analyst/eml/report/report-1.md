@@ -4,9 +4,10 @@ Ticket ID: INC-2026-001
 Analyst: Andra  
 Investigation Date: 20 November 2026  
 Sample File: sample-1.eml  
+Sample Source: Public phishing pot repository — `github.com/rf-peixoto/phishing_pot` (already sanitized at source)  
 Threat Type: Credential Phishing / VPS Abuse  
 Status: Confirmed Phishing — High Severity  
-Context: Simulated/lab investigation for portfolio purposes — not a real client incident.
+Context: Independent analysis for portfolio purposes — not a client engagement.
 
 ## 1. Bottom Line
 
@@ -38,10 +39,12 @@ The email uses false urgency: “92,990 points expiring today” and a fake “3
 - **URL/threat intel:** VirusTotal, urlscan.io.
 - **Analysis flow:** header analysis → authentication check → body/payload inspection → IoC extraction → response recommendation.
 
+**Sample provenance:** obtained from a public phishing pot repository — `github.com/rf-peixoto/phishing_pot`; the sample was already sanitized by the source before publication. No credentials were exfiltrated or used during analysis.
+
 **Limitations:** the malicious URL was offline at analysis time, so live detonation was not possible. Assessment relies on header and payload artifacts.
 
 ## 6. Evidence References
 
 - Header analysis: ![](./evidence/sample-1/header-analysis.png)
 - Decoded payload: ![](./evidence/sample-1/payload-decoded.png)
-- Raw HTML payload: ![Click here to check the Raw HTML payload](./evidence/sample-1/source-code/email-payload.html.txt)
+- Raw HTML payload: ![Click here to see the full payload](./evidence/sample-1/source-code/email-payload.html.txt)
