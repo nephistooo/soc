@@ -1,109 +1,56 @@
-## 📧 Email Phishing Analysis Report
+# Email Phishing Analysis Report
 
-Ticket ID: INC-2026-000 
+Ticket ID: INC-2026-000  
+Analyst: Andra  
+Investigation Date: 21 November 2026  
+Sample File: sample-0.eml  
+Sample Source: Public phishing pot repository — `github.com/rf-peixoto/phishing_pot` (already sanitized at source)  
+Threat Type: Promotional Malware / Credential Harvesting  
+Status: Confirmed Phishing — High Severity  
+Context: Independent analysis for portfolio purposes — not a client engagement.
 
-Analyst: Andra 
+## 1. Bottom Line
 
-Investigation Date: 21 November 2026 
+This is a confirmed credential-harvesting / malware-delivery campaign targeting German-speaking recipients with a fake “Speeder Pro Radar” promotion. Unlike INC-2026-001, the attacker did not use a low-reputation VPS: authentication passed (SPF/DKIM/DMARC), but the DKIM signing domain is mismatched, and the payload abuses legitimate Microsoft Azure infrastructure for hosting. Severity remains high.
 
-Sample File: sample-0.eml 
+## 2. Key Evidence
 
-Threat Type: Promotional Malware / Credential Harvesting 
+- **Authentication passes but DKIM domain mismatch:** SPF, DKIM, and DMARC all return `pass`, yet the DKIM `header.d` resolves to `aeronovahq.co.uk`, not the visible From domain `naturespaints.com`. This is a strong relay/spoofing indicator even when authentication “passes.”
+- **Reputation abuse, not brute force:** the sender domain `naturespaints.com` appears to be a legitimate/aged domain, likely compromised or abused to inherit reputation and bypass spam filters.
+- **Payload hosted on Azure via randomized subdomains:** the malicious URLs use `*.cloud-xip.com` subdomains that resolve to `172[.]202[.]98[.]170`, hosted by Microsoft Corporation (AS8075) — confirmed by public threat-intel records showing the same randomized-subdomain pattern (`apcqpipz.172-202-98-170.cloud-xip.com`) marked as suspicious[reference:0][reference:1].
 
-Status: 🔴 Confirmed Phishing / High Severity
+## 3. Attack Method
 
----
+The email uses German-language false urgency (“Zeitlich begrenztes Angebot 75% Rabatt auf Speeder Pro” — limited-time 75% discount) and greed as bait. The body is plain `7bit` HTML, not Base64 — the attacker relies on domain reputation rather than encoding to evade filters.
 
-## 1. Executive Summary
+Evasion and tracking techniques:
 
-A suspicious email was identified targeting German-speaking users with a fake promotional offer for a "Speeder Pro Radar" product. Unlike the previous sample (which used low-reputation VPS and Base64), this campaign uses a more sophisticated evasion technique.
+- **Randomized subdomains / wildcard DNS:** multiple subdomains (`oppvfoab`, `kjujzwne`, `uicavxea`) point to the same IP, with the raw IP embedded as a fallback subdomain (`172-202-98-170.cloud-xip.com`), to bypass URL blocklists.
+- **Trust abuse via Imgur:** payload images are hosted on `i.imgur.com` to evade image-security filtering.
+- **Tracking pixel:** a hidden 1×1 image reports victim IP, device type, and open time back to the attacker.
+- **A/B testing:** separate text and image hyperlinks let the attacker measure which element the victim clicked.
 
-The attacker bypassed basic authentication checks by abusing a seemingly legitimate domain (naturespaints.com) and transmitted the payload in plain HTML (7bit).
+## 4. Response
 
-The email utilizes complex HTML obfuscation, including randomized subdomains and hidden tracking pixels, to evade security filters and monitor victim engagement.
+- Block all randomized URLs under `*.cloud-xip.com` used in this sample, plus the tracking URL, and block `172[.]202[.]98[.]170` and `52[.]142[.]184[.]119` at the firewall/proxy.
+- Block sender domains `naturespaints.com` and `aeronovahq.co.uk` unless confirmed as legitimate partners.
+- Delete or quarantine the email from affected inboxes.
+- Check whether any user interacted with the email (opened images, clicked links). If yes: treat as potential malware/credential exposure — isolate, scan, and reset credentials if any were entered.
+- Notify users: be cautious of extreme discounts (e.g., 75%) for products they never searched for, especially in a foreign language.
 
-## 2. Header Analysis (Email Metadata)
+## 5. Tools & Methodology
 
-· Subject: Erkennt alle Radarbänder X K Ka und KI.
+- **Header inspection:** manual review of Return-Path, Sender IP, Authentication-Results, and DKIM `header.d`.
+- **Payload inspection:** raw HTML review (7bit, no decoding required); link and image extraction.
+- **URL/threat intel:** VirusTotal, urlscan.io, URLert/ScamLens-style reputation lookups for `cloud-xip.com` and its randomized subdomains.
+- **Analysis flow:** header analysis → authentication check → payload/HTML inspection → IoC extraction → infrastructure correlation → response recommendation.
 
-· From (Display Name): Speeder Pro Radar <alert.fujyd@naturespaints.com>.
+**Sample provenance:** obtained from a public phishing pot repository — `github.com/rf-peixoto/phishing_pot`; the sample was already sanitized by the source before publication. No credentials were exfiltrated or used during analysis.
 
-· Return-Path: alert.ktzem@naturespaints.com.
+**Limitations:** the malicious URLs were not detonated in a live sandbox during this analysis; assessment relies on header artifacts, raw HTML, and public threat-intel corroboration of the hosting infrastructure.
 
-· Sender IP: 52[.]142[.]184[.]119 (Hosting Provider Infrastructure).
+## 6. Evidence References
 
-· Authentication Results: spf=pass; dkim=pass; dmarc=pass.
-
-**Key Findings:**
-
-· Domain Reputation Abuse: The attacker did not use a cheap VPS. They sent from naturespaints.com, which likely has an established reputation (or was compromised) to successfully pass SPF/DMARC checks and bypass spam filters.
-
-· Authentication Mismatch (Spoofing Indicator): Although the SPF shows pass, there is a glaring mismatch. The header.from is naturespaints.com, but the DKIM signature (header.d) resolves to suntlzynb.aeronovahq.co.uk. This proves the email is being relayed through a different infrastructure than it claims.
-
-## 3. Email Body Analysis (Body & Payload)
-
-**A. Encoding & Social Engineering:**
-
-· Encoding: The email body uses 7bit (plaintext HTML). This means the malicious structure is visible without decoding, likely because the attacker is relying on domain reputation rather than text obfuscation to bypass filters.
-
-· Language & Tactics: The payload uses German text ("Zeitlich begrenztes Angebot 75% Rabatt auf Speeder Pro"), translating to "Limited time offer 75% discount on Speeder Pro". This utilizes False Urgency and Greed (Bait) tactics.
-
-**B. Evasion & Tracking Techniques:**
-
-· Wildcard DNS & Randomized Subdomains: The attacker uses multiple randomized subdomains (e.g., oppvfoab.172-202-98-170.cloud-xip.com, kjujzwne...) pointing to the same IP to bypass URL blocklists. The first link uses the raw IP as a subdomain (172-202-98-170...) as a fallback.
-
-· Trust Abuse (Imgur): Malicious payload images are hosted on i.imgur.com to bypass image security filters.
-
-· Silent Alarm (Tracking Pixel): A hidden 1x1 pixel image (<img src="http://uicavxea.../track/..." width="1px" height="1px" style="visibility:hidden">) is embedded. It acts as an open-tracker, reporting the victim's IP address, device type, and the exact time the email was opened back to the attacker.
-
-· A/B Testing: The separate text and image hyperlinks allow the attacker to track which specific element the victim interacted with.
-
-## 4. Indicators of Compromise (IoCs)
-
-· Malicious URL 1 (Fallback): hxxp://172-202-98-170.cloud-xip[.]com/4KYY...
-
-· Malicious URL 2 (Image 1): hxxp://oppvfoab.172-202-98-170.cloud-xip[.]com/4JqE...
-
-· Malicious URL 3 (Image 2): hxxp://kjujzwne.172-202-98-170.cloud-xip[.]com/5sGo...
-
-· Tracking URL: hxxp://uicavxea.172-202-98-170.cloud-xip[.]com/track/...
-
-· Sender IP: 52[.]142[.]184[.]119.
-
-· Attacker Infrastructure IP: 172[.]202[.]98[.]170.
-
-· Abused Domains: naturespaints.com; aeronovahq.co.uk.
-
-## 5. Recommendations & Mitigation
-
-· Block URLs & IPs: Add all four randomized URLs, the tracking URL, and the IPs 172[.]202[.]98[.]170 & 52[.]142[.]184[.]119 to the firewall/proxy blocklist.
-
-· Block Sender Domain: Block incoming emails from naturespaints.com (unless it is a known legitimate partner) and aeronovahq.co.uk.
-
-· Educate Users: Remind employees to be cautious of emails offering extreme discounts (e.g., 75%) for products they did not search for, especially in foreign languages.
-
-· Investigate Internal Compromise: If any internal user has interacted with this email, check their system for malware, as clicking the link could lead to a credential harvesting page or malware download.
-
-## 6. Evidence / Appendices
-
-**A. Email Header Analysis (SPF Pass but Domain Mismatch)**
-
-Shows SPF pass, but reveals the mismatch between the sender domain (naturespaints.com) and the DKIM domain (aeronovahq.co.uk). Also highlights the Sender: header which exposes the true relay address.
-![Header analysis](./evidence/sample-0/header-analysis.png)
-
-**B. Raw HTML Payload (7bit Encoding - Multiple Randomized URLs & Tracking Pixel)**
-
-Highlights the German bait text, the three distinct randomized subdomains pointing to the same IP, and the hidden 1x1 tracking pixel at the bottom.
-![Payload decoded](./evidence/sample-0/payload-decoded.png)
-
-**C. Raw HTML Source Code (Payload Analysis)**
-
-The raw HTML payload showing the structure of the fake newsletter and the embedded hyperlink. ![Click here to view the Raw HTML Payload (Sanitized)](./evidence/sample-0/source-code/email-payload.html.txt)
-
----
-
-## 🏁 Final Conclusion
-
-This email is confirmed as Phishing with a High severity level. While the previous sample used brute-force VPS tactics, this campaign demonstrates advanced technical evasion.
-
-The attacker utilizes domain reputation abuse, wildcard DNS, randomized URLs, and tracking pixels to ensure high deliverability and monitor click-through rates.
+- Header analysis: ![](./evidence/sample-0/header-analysis.png)
+- Payload decoded: ![](./evidence/sample-0/payload-decoded.png)
+- Raw HTML payload: ![Click here to see the full payload](./evidence/sample-0/source-code/email-payload.html.txt)
