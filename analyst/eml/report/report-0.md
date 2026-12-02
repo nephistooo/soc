@@ -45,6 +45,8 @@ Evasion and tracking techniques:
 - **URL/threat intel:** VirusTotal, urlscan.io, URLert/ScamLens-style reputation lookups for `cloud-xip.com` and its randomized subdomains.
 - **Analysis flow:** header analysis → authentication check → payload/HTML inspection → IoC extraction → infrastructure correlation → response recommendation.
 
+**Environment:** Android + Termux as the primary device. Header fields were reviewed manually from the raw `.eml` in a text viewer; Base64 decoding was done in CyberChef for visual verification; URL/IP reputation checks used browser-based threat intel (VirusTotal, urlscan.io). CLI tooling (`grep`, `awk`, `dig`, `whois`) is planned as a follow-up efficiency comparison.
+
 **Sample provenance:** obtained from a public phishing pot repository — `github.com/rf-peixoto/phishing_pot`; the sample was already sanitized by the source before publication. No credentials were exfiltrated or used during analysis.
 
 **Limitations:** the malicious URLs were not detonated in a live sandbox during this analysis; assessment relies on header artifacts, raw HTML, and public threat-intel corroboration of the hosting infrastructure.
