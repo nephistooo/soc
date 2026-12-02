@@ -39,6 +39,8 @@ The email uses false urgency: “92,990 points expiring today” and a fake “3
 - **URL/threat intel:** VirusTotal, urlscan.io.
 - **Analysis flow:** header analysis → authentication check → body/payload inspection → IoC extraction → response recommendation.
 
+**Environment:** Android + Termux as the primary device. Header fields were reviewed manually from the raw `.eml` in a text viewer; Base64 decoding was done in CyberChef for visual verification; URL/IP reputation checks used browser-based threat intel (VirusTotal, urlscan.io). CLI tooling (`grep`, `awk`, `dig`, `whois`) is planned as a follow-up efficiency comparison.
+
 **Sample provenance:** obtained from a public phishing pot repository — `github.com/rf-peixoto/phishing_pot`; the sample was already sanitized by the source before publication. No credentials were exfiltrated or used during analysis.
 
 **Limitations:** the malicious URL was offline at analysis time, so live detonation was not possible. Assessment relies on header and payload artifacts.
