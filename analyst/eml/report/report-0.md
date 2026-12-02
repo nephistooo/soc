@@ -55,4 +55,4 @@ Evasion and tracking techniques:
 
 - Header analysis: ![](./evidence/sample-0/header-analysis.png)
 - Payload decoded: ![](./evidence/sample-0/payload-decoded.png)
-- Raw HTML payload: ![Click here to see the full payload](./evidence/sample-0/source-code/email-payload.html.txt)
+- Raw HTML payload: ![Click here to see the full payload (decoded)](./evidence/sample-0/source-code/email-payload.html.txt)
