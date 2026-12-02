@@ -62,4 +62,4 @@ The extension ID `inophbikolocipigmkhlfkdkkiccjgpgh` is a malicious clone. If in
 
 - Header analysis: ![](./evidence/sample-2/header-analysis.png)
 - Email body analysis: ![](./evidence/sample-2/email-body-text.png)
-- Raw HTML payload: ![Click here to see the full payload](./evidence/sample-2/source-code/email-payload.html.txt)
+- Raw HTML payload: ![Here is the full payload](./evidence/sample-2/source-code/email-payload.html.txt)
