@@ -90,11 +90,8 @@ Threat Intel Correlation: The link is currently marked as (inactive/offline). Th
 
 **C. Raw HTML Source Code (Payload Analysis)**
 
-The raw HTML payload showing the structure of the fake newsletter and the embedded hyperlink. ![Click here to view the Raw HTML Payload (Sanitized)](./evidence/sample-1/source-code/email-payload.html.txt)
+![Click here to view the Raw HTML Payload (Sanitized)](./evidence/sample-1/source-code/email-payload.html.txt)
 
 
 ---
 
-## 🏁 Final Conclusion
-
-This email is confirmed as Phishing with a High severity level. The email uses basic but effective techniques (urgency and reward bait) to steal the victim's credentials.
