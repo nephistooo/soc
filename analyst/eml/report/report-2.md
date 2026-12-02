@@ -1,111 +1,65 @@
-## 📧 Email Phishing Analysis Report
+# Email Phishing Analysis Report
 
-Ticket ID: INC-2026-003 
+Ticket ID: INC-2026-003  
+Analyst: Andra  
+Investigation Date: 23 November 2026  
+Sample File: sample-2.eml  
+Sample Source: Public phishing pot repository — `github.com/rf-peixoto/phishing_pot` (already sanitized at source)  
+Threat Type: Malicious Browser Extension Distribution (Credential & Crypto Wallet Theft)  
+Status: Confirmed Phishing — High Severity  
+Context: Independent analysis for portfolio purposes — not a client engagement.
 
-Analyst: Andra 
+## 1. Bottom Line
 
-Investigation Date: 23 November 2026 
+This is a confirmed malicious-extension distribution campaign impersonating OKX, a major cryptocurrency exchange. Unlike traditional phishing that hosts fake login pages, the attacker redirects victims to a **real Chrome Web Store listing** for a cloned OKX Wallet extension. Because the link points to a legitimate Google domain, URL blocklists and reputation-based filters are bypassed. Once installed, the extension can steal browser cookies, passwords, and crypto wallet seed phrases. Severity is high.
 
-Sample File: sample-2.eml 
+## 2. Key Evidence
 
-Threat Type: Malicious Browser Extension Distribution (Credential & Crypto Wallet Theft) 
+- **Complete authentication failure:** SPF `none`, DKIM `fail`, DMARC `none`. This is a stronger failure posture than a typical spoof — there is no attempt to pass authentication at all.
+- **Infrastructure mismatch (“Frankenstein” email):** the visible From domain is `handpay.com.cn` — which is **a legitimate Chinese third-party payment company** (Shanghai Handpay Information Technology, holder of a PBOC payment license), not an attacker-registered phishing domain. However, the DKIM signing domain `dev.roombird.ru` resolves to `5.188.28.177`, a VPS in St Petersburg, Russia (ASN 200487, OOOVPS-AS, PTR `sb8b3bcb5.fastvps-server.com`). A legitimate payment company does not sign mail from a Russian VPS.
+- **List-Unsubscribe header abuse:** the attacker inserted a `List-Unsubscribe` header pointing to a legitimate `chromewebstore.google.com` URL. This is deliberate — it borrows Google’s domain reputation to make the message look like a legitimate system notification to filters such as Microsoft Outlook.
+- **Payload is not a fake domain:** the link resolves to a real Chrome Web Store detail page for an extension named “OKX Wallet Dashboard” with ID `inophbikolocipigmkhlfkdkkiccjgpgh`. This is why URL-reputation tools will not flag it — the URL is genuinely Google’s.
 
-Status: 🔴 Confirmed Phishing / High Severity
+## 3. Attack Method
 
----
+The email uses **authority + FOMO**: it impersonates OKX and claims “over 10 million users” and a “4.7/5 rating” to build trust, then offers “exclusive access to Decentralized Finance Technology.”
 
-## 1. Executive Summary
+The payload is a single Chrome Web Store link:
 
-A suspicious email was identified impersonating OKX, a well-known cryptocurrency exchange platform. Unlike traditional phishing campaigns that direct victims to fake login pages, this campaign utilizes a Malicious Browser Extension Distribution tactic.
+`hxxps://chromewebstore.google[.]com/detail/okx-wallet-dashboard/inophbikolocipigmkhlfkdkkiccjgpgh`
 
-The attacker lures victims with a fake "Web3 Extension" promotion, directing them to a legitimate Google Chrome Web Store link. However, the linked extension is a malicious clone designed to compromise the victim's crypto wallets or browser data.
+The extension ID `inophbikolocipigmkhlfkdkkiccjgpgh` is a malicious clone. If installed, it can:
 
-## 2. Header Analysis (Email Metadata)
+- steal browser cookies and saved passwords,
+- access crypto wallet seed phrases / private keys,
+- exfiltrate data to attacker-controlled infrastructure.
 
-Subject: [Encoded] OKX Web3 Extension - Advanced Chrome Extension for Web3. 
+**Campaign context:** Socket.dev documented a coordinated campaign of **12 OKX Wallet clone extensions** (part of a 16-extension Firefox family also impersonating Rabby Wallet) that intercept 12- or 24-word recovery phrases during wallet import and send them to attacker-controlled Cloudflare Workers[reference:0]. While this sample uses Chrome and a different extension ID, the TTP — cloned wallet UI, seed-phrase interception, legitimate-store hosting — fits the same campaign family. The extension ID was not resolvable on the Chrome Web Store at analysis time, consistent with takedown or delisting.
 
-From (Display Name): =?UTF-8?B?T0tYIEV4dGVuc2lvbg==?= (Decodes to "OKX Extension"). 
+## 4. Response
 
-Return-Path: hpayMonitorPlatform@handpay.com.cn.
+- **Block sender infrastructure:** block `handpay.com.cn` and sender IP `180[.]168[.]61[.]82` at the mail gateway.
+- **Block DKIM signing domain:** block `roombird.ru` as a sender/signing domain indicator.
+- **Report the extension:** submit the extension ID `inophbikolocipigmkhlfkdkkiccjgpgh` to Google for takedown review.
+- **Endpoint check:** scan endpoints of any user who clicked the link or installed the extension. If installed: remove the extension, rotate browser-stored credentials, and check for crypto wallet access.
+- **Treat wallet as compromised if seed phrase entered:** if any user entered a real recovery phrase into the extension, advise creating a new wallet from a clean environment and moving assets immediately. Changing only the extension password does not revoke a stolen seed phrase[reference:1].
+- **Notify users:** legitimate app-store links can still be malicious. Verify the publisher and cross-check the extension against the official vendor’s website before installing.
 
-Sender IP: 180[.]168[.]61[.]82.
+## 5. Tools & Methodology
 
-Authentication Results: spf=none, dkim=fail, dmarc=none.
+- **Header inspection:** manual review of Return-Path, Authentication-Results, DKIM `d=` domain, and `List-Unsubscribe`.
+- **Encoding:** Base64 decode of the display name (`T0tYIEV4dGVuc2lvbg==` → “OKX Extension”).
+- **URL/threat intel:** VirusTotal, urlscan.io for `roombird.ru` / `5.188.28.177`, Socket.dev campaign research for OKX/Rabby clone extensions.
+- **Analysis flow:** header analysis → authentication check → display-name decode → payload/link inspection → infrastructure correlation → response recommendation.
 
- **Key Findings:**
+**Environment:** Android + Termux as the primary device. Header fields were reviewed manually from the raw `.eml` in a text viewer; Base64 decoding was done in CyberChef for visual verification; URL/IP reputation checks used browser-based threat intel (VirusTotal, urlscan.io). CLI tooling (`grep`, `awk`, `dig`, `whois`) is planned as a follow-up efficiency comparison.
 
-· Identity Obfuscation: The attacker encoded the Sender Name in Base64 to bypass basic text filters.
+**Sample provenance:** obtained from a public phishing pot repository — `github.com/rf-peixoto/phishing_pot`; the sample was already sanitized by the source before publication. No credentials were exfiltrated or used during analysis.
 
-· Frankenstein Email (Infrastructure Abuse): The email is routed through a Chinese domain (handpay.com.cn) with an invalid DKIM signature (dev.roombird.ru from Russia). The complete lack of SPF/DMARC verification indicates a highly suspicious, unauthenticated sender.
+**Limitations:** the Chrome Web Store listing was not resolvable at analysis time, so the extension package itself was not downloaded or statically analyzed. Assessment relies on header artifacts, the URL structure, and public campaign research.
 
-· Header Spoofing (Trust Abuse): The attacker included a List-Unsubscribe header pointing to a legitimate chromewebstore.google.com URL. This is a tactic to abuse Google's high domain reputation and trick email filters (like Microsoft Outlook) into believing this is a legitimate system notification.
+## 6. Evidence References
 
-Raw Header Snippet:
-
-```text
-List-Unsubscribe: <https://chromewebstore.google.com/...>
-Authentication-Results: spf=none; dkim=fail; dmarc=none
-```
-
-## 3. Email Body Analysis (Body & Payload)
-
-**A. Social Engineering Tactics:**
-
-· Authority & FOMO: Uses the famous "OKX" brand and promises exclusive access to "Decentralized Finance Technology" to lure crypto enthusiasts.
-
-· Fake Legitimacy: Claims to have "Over 10 million users" and a "4.7/5 Rating" to build trust.
-
-**B. The Payload (Malicious Link):**
-
-· The attacker does not host a phishing page. Instead, they redirect victims to a real Chrome Web Store. 
-
-URL: 
-
-```text
-hxxps://chromewebstore.google[.]com/detail/okx-wallet-dashboard/inophbikolocipigmkhlfkdkkiccjgpgh
-```
-
-· The extension ID (inophbikolocipigmkhlfkdkkiccjgpgh) is a malicious clone. Once installed, it can steal browser cookies, passwords, or cryptocurrency seed phrases.
-
-## 4. Indicators of Compromise (IoCs)
-
-Malicious Extension ID: inophbikolocipigmkhlfkdkkiccjgpgh 
-
-Sender IP: 180[.]168[.]61[.]82.
-
-Abused Domains: handpay.com.cn, dev.roombird.ru 
-
-Encoded Sender Identity: T0tYIEV4dGVuc2lvbg== (OKX Extension)
-
-## 5. Recommendations & Mitigation
-
-· Block Domains & IPs: Block emails originating from handpay.com.cn and add the Sender IP to the firewall blocklist.
-
-· Report the Extension: Report the malicious Chrome extension ID to Google for takedown.
-
-· User Education: Educate employees that cybercriminals can abuse legitimate app stores. Always verify the developer's official website before installing any extension, even if the link comes from Google.
-
-· Endpoint Check: Scan the endpoints of any users who might have clicked the link to ensure no malicious extensions were installed.
-
-## 6. Evidence / Appendices
-
-**A. Email Header Analysis (Auth Fail & Header Spoofing)**
-
-Shows the complete failure of SPF, DKIM, and DMARC, alongside the Base64 encoded sender name and the deceptive List-Unsubscribe header.
-![Email header analysis](./evidence/sample-2/header-analysis.png)
-
-**B. Decoded Email Body (Social Engineering & Malicious Link)**
-
-The decoded plaintext reveals the marketing-style bait and the single malicious Chrome Web Store link.
-![Email body analysis](./evidence/sample-2/email-body-text.png)
-
-**C. Raw HTML Source Code (Payload Analysis)**
-
-The raw HTML payload showing the structure of the fake newsletter and the embedded hyperlink.
-![Click here to view the Raw HTML Payload (Sanitized)](./evidence/sample-2/source-code/email-payload.html.txt)
-
----
-
-## 🏁 Final Conclusion
-
-This email is confirmed as Phishing with a High severity level. It demonstrates a sophisticated approach by bypassing traditional URL blocklists and abusing Google's platform reputation. Instead of stealing credentials via a fake website, the attacker aims to compromise the victim's browser through a malicious extension.
+- Header analysis: ![](./evidence/sample-2/header-analysis.png)
+- Email body analysis: ![](./evidence/sample-2/email-body-text.png)
+- Raw HTML payload: ![Click here to see the full payload](./evidence/sample-2/source-code/email-payload.html.txt)
