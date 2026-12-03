@@ -47,6 +47,6 @@ The email uses false urgency: “92,990 points expiring today” and a fake “3
 
 ## 6. Evidence References
 
-- Header analysis: ![](./evidence/sample-1/header-analysis.png)
-- Decoded payload: ![](./evidence/sample-1/payload-decoded.png)
-- Raw HTML payload: ![Here is the full payload](./evidence/sample-1/source-code/email-payload.html.txt)
+- Header analysis: ![](./evidence/header-analysis.png)
+- Decoded payload: ![](./evidence/payload-decoded.png)
+- Raw HTML payload: ![Here is the full payload](./evidence/source-code/email-payload.html.txt)
